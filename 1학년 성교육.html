@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내 몸과 친구 몸을 지키는 약속! - 1학년 보건 수업 앱</title>
+  <!-- Tailwind CSS 로드 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 1학년 친화적 둥근 제목 폰트(Jua) 및 가독성 높은 본문 폰트(Noto Sans KR) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome 아이콘 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Tone.js 효과음 라이브러리 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #FFFDF9;
+      color: #292524;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-jua {
+      font-family: 'Jua', sans-serif;
+    }
+    /* 부드러운 화면 전환 애니메이션 */
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* 투명 보호막 펄스 효과 */
+    @keyframes shieldPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+    .shield-ring {
+      animation: shieldPulse 2.5s infinite ease-in-out;
+    }
+    /* 손바닥 도장 찍기 애니메이션 */
+    @keyframes stampPop {
+      0% { transform: scale(2.2) rotate(-15deg); opacity: 0; }
+      70% { transform: scale(0.95) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .stamp-active {
+      animation: stampPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    /* 흔들림 오답 피드백 */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake-anim {
+      animation: shake 0.4s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#FFFDF9] text-stone-800 overflow-x-hidden">
+
+  <!-- 상단 네비게이션 바 (교사 및 학생 단계 이동) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-2 border-amber-100 shadow-sm px-4 py-3">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- 앱 타이틀 버튼 (홈으로) -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <span class="w-10 h-10 rounded-2xl bg-amber-400 text-white flex items-center justify-center text-xl shadow-sm group-hover:scale-105 transition">
+          <i class="fa-solid fa-shield-heart"></i>
+        </span>
+        <div>
+          <span class="block text-xs font-bold text-amber-600">1학년 보건·성교육</span>
+          <span class="font-jua text-lg sm:text-xl text-stone-800 tracking-tight">내 몸과 친구 몸 지키는 약속</span>
+        </div>
+      </button>
+
+      <!-- 수업 단계 탭 메뉴 -->
+      <nav id="step-nav" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1">
+        <button data-tab="promises" onclick="navigateTo('promises')" class="nav-btn px-3 py-2 rounded-xl font-jua text-sm sm:text-base transition bg-stone-100 text-stone-600 hover:bg-amber-100">
+          1. 2가지 약속
+        </button>
+        <button data-tab="traffic" onclick="navigateTo('traffic')" class="nav-btn px-3 py-2 rounded-xl font-jua text-sm sm:text-base transition bg-stone-100 text-stone-600 hover:bg-emerald-100">
+          2. 장난 신호등
+        </button>
+        <button data-tab="shield" onclick="navigateTo('shield')" class="nav-btn px-3 py-2 rounded-xl font-jua text-sm sm:text-base transition bg-stone-100 text-stone-600 hover:bg-sky-100">
+          3. 투명 보호막
+        </button>
+        <button data-tab="refusal" onclick="navigateTo('refusal')" class="nav-btn px-3 py-2 rounded-xl font-jua text-sm sm:text-base transition bg-stone-100 text-stone-600 hover:bg-rose-100">
+          4. 거절 3단계
+        </button>
+        <button data-tab="pledge" onclick="navigateTo('pledge')" class="nav-btn px-3 py-2 rounded-xl font-jua text-sm sm:text-base transition bg-stone-100 text-stone-600 hover:bg-purple-100">
+          5. 약속 도장
+        </button>
+      </nav>
+
+      <!-- 소리 켜기/끄기 버튼 -->
+      <button id="sound-toggle" onclick="toggleSound()" class="p-2.5 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 transition flex items-center gap-1.5 text-sm font-bold" title="효과음 켜기/끄기">
+        <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+        <span class="hidden md:inline" id="sound-label">소리 켜짐</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 영역 -->
+  <main id="app-content" class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8 flex flex-col justify-center">
+    <!-- JavaScript로 현재 화면이 동적 렌더링됩니다 -->
+  </main>
+
+  <!-- 하단 수업 진행 컨트롤 바 -->
+  <footer class="bg-white border-t border-stone-200 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <button id="prev-step-btn" onclick="prevStep()" class="px-4 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-jua text-base sm:text-lg flex items-center gap-2 transition disabled:opacity-40">
+        <i class="fa-solid fa-arrow-left"></i> 이전 활동
+      </button>
+
+      <div id="step-indicator" class="text-sm sm:text-base font-bold text-stone-500">
+        시작 화면
+      </div>
+
+      <button id="next-step-btn" onclick="nextStep()" class="px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-jua text-base sm:text-lg flex items-center gap-2 shadow-sm transition">
+        다음 활동 <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  </footer>
+
+  <!-- 커스텀 알림 모달 (alert 대체용) -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-amber-200 fade-in">
+      <div id="modal-icon" class="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl"></div>
+      <h3 id="modal-title" class="font-jua text-2xl sm:text-3xl text-stone-800 mb-2"></h3>
+      <p id="modal-desc" class="text-base sm:text-lg text-stone-600 leading-relaxed mb-6"></p>
+      <button onclick="closeModal()" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-jua text-xl shadow-md transition">
+        확인했어요!
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 앱 상태 및 수업 데이터 정의
+    // =========================================================================
+    const STEPS = ['home', 'promises', 'traffic', 'shield', 'refusal', 'pledge'];
+    const STEP_NAMES = {
+      home: '수업 시작 (생각 열기)',
+      promises: '1단계: 2가지 안전 약속',
+      traffic: '2단계: 장난 신호등 퀴즈',
+      shield: '3단계: 투명 보호막 거리 재기',
+      refusal: '4단계: 경계 지키기 3단계',
+      pledge: '5단계: 멋쟁이 약속 도장'
+    };
+
+    let state = {
+      currentStep: 'home',
+      soundEnabled: true,
+      // 약속 카드 뒤집기/확인 상태
+      checkedPromises: [false, false],
+      // 장난 신호등 퀴즈 상태
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: false,
+      lastAnswerCorrect: null,
+      // 투명 보호막 인터랙티브 상태
+      shieldDistance: 100, // 0(너무 가까움) ~ 100(안전한 보호막 거리)
+      askedPermission: false,
+      // 거절 3단계 연습 상태
+      refusalStep: 0,
+      // 약속 도장 상태
+      studentName: '',
+      stamped: false,
+      selectedPromiseIdx: 0
+    };
+
+    // 교실 실제 사례를 반영한 1학년 눈높이 장난 신호등 퀴즈 8문항
+    const TRAFFIC_QUIZZES = [
+      {
+        id: 1,
+        emoji: '🚽👀',
+        situation: '화장실 문 위나 아래로 고개를 숙여 친구를 몰래 훔쳐보는 행동',
+        answer: 'red', // 'green' 또는 'red'
+        title: '빨간불 (X) 멈춰요!',
+        explanation: '화장실은 혼자만의 비밀 공간이에요. 몰래 훔쳐보는 것은 친구의 마음을 크게 다치게 하는 위험한 행동이에요.'
+      },
+      {
+        id: 2,
+        emoji: '🤝😊',
+        situation: '친구에게 "우리 손잡고 같이 걸을까?" 물어보고 허락받은 뒤 손잡기',
+        answer: 'green',
+        title: '초록불 (O) 즐거운 놀이!',
+        explanation: '친구에게 먼저 물어보고, 친구도 기분 좋게 허락했다면 함께 웃을 수 있는 멋진 행동이에요.'
+      },
+      {
+        id: 3,
+        emoji: '🥪😣',
+        situation: '교실에서 친구 몸 위에 올라타서 꾹 누르는 "샌드위치 놀이"',
+        answer: 'red',
+        title: '빨간불 (X) 멈춰요!',
+        explanation: '친구가 숨쉬기 힘들고 몸이 아플 수 있어요. 한 명이라도 아프거나 싫어하면 절대 놀이가 아니에요!'
+      },
+      {
+        id: 4,
+        emoji: '🗣️🚫',
+        situation: '뜻도 모르는 말("임신했냐" 등)로 친구를 놀리기',
+        answer: 'red',
+        title: '빨간불 (X) 멈춰요!',
+        explanation: '뜻도 모르는 성·배설 관련 말로 친구를 놀리는 것은 듣는 사람을 불쾌하게 만드는 나쁜 말 장난이에요.'
+      },
+      {
+        id: 5,
+        emoji: '🧸🛑',
+        situation: '친구가 귀엽다고 허락 없이 번쩍 안아 올리거나 뽀뽀하려는 행동',
+        answer: 'red',
+        title: '빨간불 (X) 멈춰요!',
+        explanation: '아무리 친하고 귀여워도 내 몸과 친구 몸의 주인은 각자 자신이에요. 허락 없는 뽀뽀와 포옹은 안 돼요.'
+      },
+      {
+        id: 6,
+        emoji: '🙇‍♂️💬',
+        situation: '장난치다 실수로 친구 몸을 스쳤을 때 "미안해, 괜찮아?" 하고 바로 사과하기',
+        answer: 'green',
+        title: '초록불 (O) 멋진 사과!',
+        explanation: '실수였더라도 친구가 놀라거나 불쾌했다면 변명하지 않고 진심으로 바로 사과하는 것이 멋쟁이 1학년이에요.'
+      },
+      {
+        id: 7,
+        emoji: '👙🚫',
+        situation: '장난으로 친구의 가슴이나 중요 부위를 손으로 만지거나 주먹으로 때리기',
+        answer: 'red',
+        title: '빨간불 (X) 절대 안 돼요!',
+        explanation: '수영복으로 가려지는 부위는 나만의 소중한 보물창고예요. 장난으로도 절대 때리거나 만지면 안 돼요.'
+      }
+    ];
+
+    const PLEDGE_OPTIONS = [
+      '수영복 부위(보물창고)를 함부로 만지거나 때리지 않을게요!',
+      '화장실에서 훔쳐보지 않고 친구의 비밀 공간을 지켜줄게요!',
+      '친구의 투명 보호막에 들어갈 땐 꼭 먼저 허락을 구할게요!'
+    ];
+
+    // =========================================================================
+    // 2. Tone.js 웹 오디오 효과음 엔진 (외부 URL 없이 합성음 생성)
+    // =========================================================================
+    let synth = null;
+    async function playTone(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!synth) {
+          await Tone.start();
+          synth = new Tone.PolySynth(Tone.Synth).toDestination();
+          synth.volume.value = -8;
+        }
+        const now = Tone.now();
+        if (type === 'click') {
+          synth.triggerAttackRelease('C5', '16n', now);
+        } else if (type === 'correct') {
+          // 밝은 딩동댕 화음
+          synth.triggerAttackRelease('C5', '16n', now);
+          synth.triggerAttackRelease('E5', '16n', now + 0.1);
+          synth.triggerAttackRelease('G5', '8n', now + 0.2);
+        } else if (type === 'wrong') {
+          // 부드러운 주의 알림음
+          synth.triggerAttackRelease('E4', '8n', now);
+          synth.triggerAttackRelease('C4', '4n', now + 0.15);
+        } else if (type === 'stamp') {
+          // 팡파레 효과음
+          synth.triggerAttackRelease(['C4', 'E4', 'G4'], '16n', now);
+          synth.triggerAttackRelease(['D4', 'F4', 'A4'], '16n', now + 0.12);
+          synth.triggerAttackRelease(['E4', 'G4', 'B4'], '16n', now + 0.24);
+          synth.triggerAttackRelease(['C5', 'E5', 'G5'], '4n', now + 0.36);
+        }
+      } catch (e) {
+        // 오디오 컨텍스트 제한 시 무시
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+      if (state.soundEnabled) {
+        icon.className = 'fa-solid fa-volume-high';
+        label.textContent = '소리 켜짐';
+        playTone('click');
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark text-stone-400';
+        label.textContent = '소리 꺼짐';
+      }
+    }
+
+    // =========================================================================
+    // 3. 네비게이션 및 모달 제어
+    // =========================================================================
+    function navigateTo(step) {
+      playTone('click');
+      state.currentStep = step;
+      render();
+    }
+
+    function nextStep() {
+      const idx = STEPS.indexOf(state.currentStep);
+      if (idx < STEPS.length - 1) {
+        navigateTo(STEPS[idx + 1]);
+      } else {
+        navigateTo('home');
+      }
+    }
+
+    function prevStep() {
+      const idx = STEPS.indexOf(state.currentStep);
+      if (idx > 0) {
+        navigateTo(STEPS[idx - 1]);
+      }
+    }
+
+    function showModal({ iconHtml, iconBg, title, desc }) {
+      const modal = document.getElementById('custom-modal');
+      const iconEl = document.getElementById('modal-icon');
+      iconEl.className = `w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl ${iconBg}`;
+      iconEl.innerHTML = iconHtml;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      playTone('click');
+      const modal = document.getElementById('custom-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 4. 각 화면별 렌더링 함수
+    // =========================================================================
+    function renderHome() {
+      return `
+        <div class="fade-in grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- 왼쪽: 타이틀 & 생각 열기 -->
+          <div class="lg:col-span-7 bg-slate-800 text-white rounded-3xl p-7 sm:p-10 shadow-xl">
+            <span class="inline-block px-3.5 py-1.5 rounded-full bg-amber-400/20 text-amber-300 font-bold text-sm mb-4">
+              🏫 초등학교 1학년 우리 반 안전 교실
+            </span>
+            <h1 class="font-jua text-3xl sm:text-5xl leading-tight mb-4 text-amber-50">
+              장난일까, 아닐까?<br/>
+              <span class="text-amber-400">내 몸과 친구 몸</span> 지키는 약속!
+            </h1>
+            <p class="text-slate-300 text-base sm:text-xl leading-relaxed mb-8">
+              "나는 그냥 장난으로 한 건데..."<br/>
+              하지만 친구가 아프거나 기분이 나쁘다면 <strong>놀이</strong>가 아니에요.<br/>
+              오늘 다 함께 <strong>2가지 안전 약속</strong>과 <strong>신호등 놀이</strong>를 배워 보아요!
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="navigateTo('promises')" class="px-7 py-4 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-jua text-xl sm:text-2xl shadow-lg transition transform hover:scale-105 flex items-center gap-3">
+                <i class="fa-solid fa-play"></i> 수업 시작하기!
+              </button>
+              <button onclick="navigateTo('traffic')" class="px-6 py-4 rounded-2xl bg-slate-700 hover:bg-slate-600 text-white font-jua text-lg sm:text-xl transition flex items-center gap-2">
+                <i class="fa-solid fa-traffic-light text-emerald-400"></i> 바로 퀴즈 풀기
+              </button>
+            </div>
+          </div>
+
+          <!-- 오른쪽: 생각 열기 비교 카드 (놀이 vs 위험한 장난) -->
+          <div class="lg:col-span-5 flex flex-col gap-4">
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-6 shadow-sm">
+              <div class="flex items-center gap-4 mb-2">
+                <span class="text-5xl">😄</span>
+                <div>
+                  <span class="text-xs font-bold text-emerald-600 uppercase">초록불 행동</span>
+                  <h2 class="font-jua text-2xl sm:text-3xl text-emerald-900">즐거운 놀이</h2>
+                </div>
+              </div>
+              <p class="text-stone-700 text-base sm:text-lg pl-1">
+                친구에게 먼저 물어보고, <strong>모두가 함께 웃으며</strong> 기분 좋은 행동!
+              </p>
+            </div>
+
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-3xl p-6 shadow-sm">
+              <div class="flex items-center gap-4 mb-2">
+                <span class="text-5xl">😢</span>
+                <div>
+                  <span class="text-xs font-bold text-rose-600 uppercase">빨간불 행동</span>
+                  <h2 class="font-jua text-2xl sm:text-3xl text-rose-900">위험한 장난</h2>
+                </div>
+              </div>
+              <p class="text-stone-700 text-base sm:text-lg pl-1">
+                <strong>한 명이라도</strong> 아프거나 무섭고 기분이 나빠지는 말과 행동!
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function togglePromiseCard(idx) {
+      playTone('correct');
+      state.checkedPromises[idx] = !state.checkedPromises[idx];
+      render();
+    }
+
+    function renderPromises() {
+      const cards = [
+        {
+          num: '약속 1',
+          color: 'amber',
+          emoji: '🩱✨',
+          title: '수영복 부위는 나만의 보물창고!',
+          summary: '가슴, 엉덩이, 중요 부위는 절대 만지거나 때리지 않아요.',
+          detail: '장난으로 주먹으로 때리거나 손으로 움켜쥐면 안 돼요. 만약 놀이 중 실수로 스쳤더라도 변명하지 않고 "미안해, 괜찮아?"라고 바로 사과해요!'
+        },
+        {
+          num: '약속 2',
+          color: 'sky',
+          emoji: '🚪🙅',
+          title: '허락 없는 터치와 훔쳐보기 멈춤!',
+          summary: '화장실 엿보기, 뽀뽀, 안아 올리기, 누르기 놀이 금지!',
+          detail: '화장실 문 위·아래로 훔쳐보면 안 돼요. 친구가 귀여워도 허락 없이 뽀뽀하거나 무릎에 앉히고, 몸 위에 올라타 누르는 샌드위치 놀이는 위험해요!'
+        }
+      ];
+
+      return `
+        <div class="fade-in max-w-4xl mx-auto w-full">
+          <div class="text-center mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-sm mb-2">1단계 · 핵심 약속 배우기</span>
+            <h2 class="font-jua text-3xl sm:text-4xl text-stone-800">카드를 터치해서 2가지 안전 약속을 확인해요!</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            ${cards.map((c, i) => {
+              const isChecked = state.checkedPromises[i];
+              return `
+                <div onclick="togglePromiseCard(${i})" class="cursor-pointer rounded-3xl p-6 sm:p-7 border-4 transition-all transform hover:-translate-y-1 shadow-md flex flex-col justify-between ${
+                  isChecked
+                    ? 'bg-emerald-50 border-emerald-400'
+                    : 'bg-white border-amber-200 hover:border-amber-400'
+                }">
+                  <div>
+                    <div class="flex items-center justify-between mb-4">
+                      <span class="px-3.5 py-1 rounded-xl font-jua text-lg bg-amber-400 text-white">${c.num}</span>
+                      <span class="text-3xl">${isChecked ? '✅' : '👆'}</span>
+                    </div>
+                    <div class="text-5xl mb-4 text-center py-3 bg-stone-50 rounded-2xl">${c.emoji}</div>
+                    <h3 class="font-jua text-2xl text-stone-800 mb-3 leading-snug">${c.title}</h3>
+                    <p class="font-bold text-stone-700 text-base mb-3">${c.summary}</p>
+                  </div>
+
+                  <div class="mt-3 pt-3 border-t border-stone-200">
+                    ${
+                      isChecked
+                        ? `<p class="text-sm sm:text-base text-emerald-900 bg-emerald-100/70 p-3.5 rounded-2xl leading-relaxed fade-in">${c.detail}</p>`
+                        : `<p class="text-center font-jua text-amber-600 text-lg py-2">터치해서 자세한 약속 보기!</p>`
+                    }
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function answerTrafficQuiz(choice) {
+      if (state.quizAnswered) return;
+      const current = TRAFFIC_QUIZZES[state.quizIndex];
+      const isCorrect = choice === current.answer;
+      state.quizAnswered = true;
+      state.lastAnswerCorrect = isCorrect;
+
+      if (isCorrect) {
+        state.quizScore++;
+        playTone('correct');
+      } else {
+        playTone('wrong');
+      }
+      render();
+    }
+
+    function nextTrafficQuiz() {
+      playTone('click');
+      if (state.quizIndex < TRAFFIC_QUIZZES.length - 1) {
+        state.quizIndex++;
+        state.quizAnswered = false;
+        state.lastAnswerCorrect = null;
+        render();
+      } else {
+        // 퀴즈 완료 모달 표시 후 다음 단계 안내
+        showModal({
+          iconHtml: '🏆',
+          iconBg: 'bg-amber-100',
+          title: `신호등 퀴즈 완료! (${state.quizScore} / ${TRAFFIC_QUIZZES.length}점)`,
+          desc: '초록불 놀이와 빨간불 장난을 아주 정확하게 구별했어요! 이제 내 몸의 투명 보호막을 체험해 볼까요?'
+        });
+        state.quizIndex = 0;
+        state.quizAnswered = false;
+        state.lastAnswerCorrect = null;
+        render();
+      }
+    }
+
+    function renderTraffic() {
+      const q = TRAFFIC_QUIZZES[state.quizIndex];
+      const progressPct = ((state.quizIndex + 1) / TRAFFIC_QUIZZES.length) * 100;
+
+      return `
+        <div class="fade-in max-w-4xl mx-auto w-full">
+          <!-- 상단 진행바 -->
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-jua text-lg text-emerald-700">🚦 장난 신호등 게임 (${state.quizIndex + 1} / ${TRAFFIC_QUIZZES.length})</span>
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-sm">맞힌 개수: ${state.quizScore}개</span>
+          </div>
+          <div class="w-full h-3 bg-stone-200 rounded-full overflow-hidden mb-6">
+            <div class="h-full bg-emerald-500 transition-all duration-300" style="width: ${progressPct}%"></div>
+          </div>
+
+          <!-- 문제 카드 -->
+          <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-lg border-4 border-stone-100 text-center mb-6 ${state.quizAnswered && !state.lastAnswerCorrect ? 'shake-anim' : ''}">
+            <div class="text-6xl sm:text-7xl mb-5">${q.emoji}</div>
+            <h2 class="font-jua text-2xl sm:text-4xl text-stone-800 leading-snug mb-2">
+              "${q.situation}"
+            </h2>
+            <p class="text-stone-500 text-base sm:text-lg">이 행동은 초록불일까요, 빨간불일까요?</p>
+
+            <!-- 정답 해설 피드백 박스 -->
+            ${
+              state.quizAnswered
+                ? `
+                  <div class="mt-6 p-5 rounded-2xl text-left fade-in border-2 ${
+                    q.answer === 'green'
+                      ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                      : 'bg-rose-50 border-rose-300 text-rose-950'
+                  }">
+                    <div class="flex items-center gap-2 font-jua text-xl sm:text-2xl mb-1">
+                      <span>${state.lastAnswerCorrect ? '⭕ 정답이에요!' : '💡 다시 생각해 봐요!'}</span>
+                      <span>→ ${q.title}</span>
+                    </div>
+                    <p class="text-base sm:text-lg leading-relaxed">${q.explanation}</p>
+                    <div class="mt-4 text-right">
+                      <button onclick="nextTrafficQuiz()" class="px-6 py-3 rounded-2xl bg-stone-800 hover:bg-stone-900 text-white font-jua text-lg shadow transition">
+                        ${state.quizIndex < TRAFFIC_QUIZZES.length - 1 ? '다음 문제로! 👉' : '퀴즈 결과 보기 🎉'}
+                      </button>
+                    </div>
+                  </div>
+                `
+                : ''
+            }
+          </div>
+
+          <!-- 선택 버튼 2개 (초록불 O / 빨간불 X) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button onclick="answerTrafficQuiz('green')" ${state.quizAnswered ? 'disabled' : ''} class="p-6 rounded-3xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-60 text-white shadow-lg transition transform active:scale-95 flex items-center justify-center gap-4">
+              <span class="w-14 h-14 rounded-full bg-white text-emerald-600 flex items-center justify-center text-3xl font-black">O</span>
+              <div class="text-left">
+                <span class="block font-jua text-2xl sm:text-3xl">초록불 (O)</span>
+                <span class="text-emerald-100 text-sm sm:text-base">함께 즐거운 놀이예요!</span>
+              </div>
+            </button>
+
+            <button onclick="answerTrafficQuiz('red')" ${state.quizAnswered ? 'disabled' : ''} class="p-6 rounded-3xl bg-rose-500 hover:bg-rose-600 disabled:opacity-60 text-white shadow-lg transition transform active:scale-95 flex items-center justify-center gap-4">
+              <span class="w-14 h-14 rounded-full bg-white text-rose-600 flex items-center justify-center text-3xl font-black">X</span>
+              <div class="text-left">
+                <span class="block font-jua text-2xl sm:text-3xl">빨간불 (X)</span>
+                <span class="text-rose-100 text-sm sm:text-base">멈춰야 하는 위험한 장난!</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateShieldDistance(val) {
+      state.shieldDistance = Number(val);
+      if (state.shieldDistance >= 50) {
+        state.askedPermission = false;
+      }
+      render();
+    }
+
+    function askShieldPermission() {
+      playTone('correct');
+      state.askedPermission = true;
+      render();
+    }
+
+    function renderShield() {
+      const isTooClose = state.shieldDistance < 50;
+      const friendOffset = 20 + (state.shieldDistance * 1.6); // px 간격
+
+      return `
+        <div class="fade-in max-w-4xl mx-auto w-full">
+          <div class="text-center mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-800 font-bold text-sm mb-2">3단계 · 개인 공간 체험하기</span>
+            <h2 class="font-jua text-3xl sm:text-4xl text-stone-800">내 몸 주변의 '투명 보호막'을 지켜주세요!</h2>
+            <p class="text-stone-600 text-base sm:text-lg mt-1">슬라이더를 움직여 친구와의 거리를 조절해 보세요.</p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 ${isTooClose && !state.askedPermission ? 'border-rose-300 bg-rose-50/30' : 'border-sky-200'}">
+            <!-- 시각화 스테이지 -->
+            <div class="relative h-64 sm:h-72 rounded-2xl bg-gradient-to-b from-sky-50 to-amber-50/50 flex items-center justify-center overflow-hidden mb-6 border border-sky-100">
+              <!-- 나 + 투명 보호막 -->
+              <div class="relative flex items-center justify-center" style="transform: translateX(-${friendOffset / 2}px); transition: transform 0.15s;">
+                <div class="shield-ring w-40 h-40 sm:w-48 sm:h-48 rounded-full border-4 border-dashed flex items-center justify-center transition-colors ${
+                  isTooClose && !state.askedPermission
+                    ? 'border-rose-500 bg-rose-500/15'
+                    : 'border-sky-400 bg-sky-400/15'
+                }">
+                  <div class="text-center">
+                    <span class="text-5xl sm:text-6xl block">🧒</span>
+                    <span class="font-jua text-sm sm:text-base text-stone-700 bg-white/90 px-2.5 py-0.5 rounded-full shadow-xs">나 (내 보호막)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 다가오는 친구 -->
+              <div class="relative flex items-center justify-center" style="transform: translateX(${friendOffset / 2}px); transition: transform 0.15s;">
+                <div class="text-center">
+                  <span class="text-5xl sm:text-6xl block">${isTooClose && !state.askedPermission ? '😲' : '😊'}</span>
+                  <span class="font-jua text-sm sm:text-base text-stone-700 bg-white/90 px-2.5 py-0.5 rounded-full shadow-xs">친구</span>
+                </div>
+              </div>
+
+              <!-- 상태 배지 -->
+              <div class="absolute top-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full font-jua text-base sm:text-lg shadow-sm ${
+                isTooClose
+                  ? (state.askedPermission ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white')
+                  : 'bg-sky-500 text-white'
+              }">
+                ${
+                  isTooClose
+                    ? (state.askedPermission ? '✅ 허락을 구해서 안전해요!' : '🚨 삐뽀삐뽀! 보호막에 너무 가까워요!')
+                    : '🛡️ 안전한 투명 보호막 거리예요!'
+                }
+              </div>
+            </div>
+
+            <!-- 거리 조절 슬라이더 -->
+            <div class="mb-6 px-2">
+              <div class="flex justify-between font-jua text-base sm:text-lg mb-2">
+                <span class="text-rose-600">👈 너무 가까워요 (침범)</span>
+                <span class="text-sky-600">안전한 팔 길이 거리 👉</span>
+              </div>
+              <input type="range" min="0" max="100" value="${state.shieldDistance}" oninput="updateShieldDistance(this.value)" class="w-full h-4 bg-stone-200 rounded-lg appearance-none cursor-pointer accent-sky-500" />
+            </div>
+
+            <!-- 허락 구하기 버튼 영역 -->
+            <div class="bg-amber-50 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div>
+                <h3 class="font-jua text-xl text-amber-900">💡 보호막 안에 들어가고 싶을 땐 어떻게 할까요?</h3>
+                <p class="text-stone-700 text-sm sm:text-base">손을 잡거나 안아주고 싶을 땐 반드시 먼저 물어보고 허락을 받아요!</p>
+              </div>
+              <button onclick="askShieldPermission()" class="shrink-0 px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-jua text-lg shadow transition">
+                "안아도 돼? 손잡아도 돼?" 물어보기 💬
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectRefusalStep(idx) {
+      playTone('correct');
+      state.refusalStep = idx;
+      render();
+    }
+
+    function renderRefusal() {
+      const steps = [
+        {
+          step: '1단계',
+          title: '단호하게 멈춤 외치기!',
+          emoji: '✋📢',
+          action: '양손을 앞으로 쭉 뻗으며 큰 목소리로 외쳐요!',
+          chant: '"안 돼! 싫어! 하지 마!"',
+          color: 'rose'
+        },
+        {
+          step: '2단계',
+          title: '안전한 곳으로 자리 피하기!',
+          emoji: '🏃💨',
+          action: '불편한 장난이나 이상한 말을 하는 곳에서 빠르게 벗어나요.',
+          chant: '"나는 저쪽으로 갈래!"',
+          color: 'amber'
+        },
+        {
+          step: '3단계',
+          title: '믿을 수 있는 어른께 바로 알리기!',
+          emoji: '👩‍🏫💬',
+          action: '혼자 숨기거나 참지 말고 선생님과 부모님께 바로 말씀드려요.',
+          chant: '"선생님, 친구가 싫은 행동을 해서 속상했어요!"',
+          color: 'emerald'
+        }
+      ];
+
+      const active = steps[state.refusalStep];
+
+      return `
+        <div class="fade-in max-w-4xl mx-auto w-full">
+          <div class="text-center mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-800 font-bold text-sm mb-2">4단계 · 자기 보호 연습</span>
+            <h2 class="font-jua text-3xl sm:text-4xl text-stone-800">싫을 때 외치는 [경계 지키기 3단계]</h2>
+          </div>
+
+          <!-- 3단계 탭 버튼 -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-6">
+            ${steps.map((s, idx) => `
+              <button onclick="selectRefusalStep(${idx})" class="p-4 rounded-2xl border-3 transition text-center ${
+                state.refusalStep === idx
+                  ? 'bg-amber-400 border-amber-500 text-stone-900 shadow-md scale-102'
+                  : 'bg-white border-stone-200 text-stone-600 hover:bg-amber-50'
+              }">
+                <span class="block text-xs sm:text-sm font-bold mb-1">${s.step}</span>
+                <span class="font-jua text-base sm:text-xl">${s.title.split(' ')[0]}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- 선택된 단계 큰 연습 카드 -->
+          <div class="bg-white rounded-3xl p-8 sm:p-10 shadow-xl border-4 border-amber-200 text-center">
+            <div class="text-6xl sm:text-7xl mb-4">${active.emoji}</div>
+            <span class="inline-block px-4 py-1 rounded-full bg-rose-100 text-rose-700 font-jua text-xl mb-2">${active.step}</span>
+            <h3 class="font-jua text-3xl sm:text-4xl text-stone-800 mb-3">${active.title}</h3>
+            <p class="text-stone-600 text-lg sm:text-xl mb-6">${active.action}</p>
+
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-3xl p-6 max-w-xl mx-auto">
+              <span class="block text-sm font-bold text-amber-700 mb-1">다 함께 큰 소리로 따라 외쳐 보아요!</span>
+              <p class="font-jua text-3xl sm:text-4xl text-rose-600">${active.chant}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateStudentName(val) {
+      state.studentName = val;
+    }
+
+    function selectPledgeOption(idx) {
+      playTone('click');
+      state.selectedPromiseIdx = idx;
+      render();
+    }
+
+    function stampPromise() {
+      playTone('stamp');
+      state.stamped = true;
+      render();
+    }
+
+    function resetStamp() {
+      playTone('click');
+      state.stamped = false;
+      render();
+    }
+
+    function renderPledge() {
+      return `
+        <div class="fade-in max-w-3xl mx-auto w-full">
+          <div class="text-center mb-6">
+            <span class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-800 font-bold text-sm mb-2">5단계 · 수업 마무리 다짐</span>
+            <h2 class="font-jua text-3xl sm:text-4xl text-stone-800">멋쟁이 1학년 약속 도장 쾅!</h2>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-4 border-amber-300 relative overflow-hidden">
+            <!-- 구호 배너 -->
+            <div class="bg-slate-800 text-white rounded-2xl p-5 text-center mb-6">
+              <span class="text-amber-300 text-sm font-bold block mb-1">우리 반 약속 구호</span>
+              <p class="font-jua text-2xl sm:text-3xl text-amber-50">
+                "내 몸도 소중해! 친구 몸도 소중해! 싫으면 멈춰요!"
+              </p>
+            </div>
+
+            <!-- 이름 입력 및 약속 선택 -->
+            <div class="space-y-5 mb-6">
+              <div>
+                <label class="block font-jua text-xl text-stone-700 mb-2">1. 나의 이름을 적어 보세요 (1학년 멋쟁이)</label>
+                <input type="text" value="${state.studentName}" oninput="updateStudentName(this.value)" placeholder="예: 김마루 (또는 1학년 1반 모두)" class="w-full px-4 py-3 rounded-2xl border-2 border-stone-200 focus:border-amber-400 focus:outline-none text-lg font-bold" />
+              </div>
+
+              <div>
+                <label class="block font-jua text-xl text-stone-700 mb-2">2. 내가 가장 잘 지킬 약속 한 가지를 골라요</label>
+                <div class="grid grid-cols-1 gap-2.5">
+                  ${PLEDGE_OPTIONS.map((opt, idx) => `
+                    <button onclick="selectPledgeOption(${idx})" class="p-3.5 rounded-2xl border-2 text-left font-bold text-base transition flex items-center gap-3 ${
+                      state.selectedPromiseIdx === idx
+                        ? 'bg-amber-50 border-amber-400 text-amber-950'
+                        : 'bg-stone-50 border-stone-200 text-stone-600 hover:bg-stone-100'
+                    }">
+                      <span class="text-xl">${state.selectedPromiseIdx === idx ? '🌟' : '⚪'}</span>
+                      <span>${opt}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- 도장 찍기 영역 -->
+            <div class="bg-amber-50/70 rounded-3xl p-6 border-2 border-dashed border-amber-300 flex flex-col sm:flex-row items-center justify-between gap-6">
+              <div>
+                <p class="font-jua text-2xl text-stone-800 mb-1">
+                  ${state.studentName ? `<span class="text-amber-600">${state.studentName}</span> 어린이의 약속` : '멋쟁이 1학년의 약속'}
+                </p>
+                <p class="text-stone-600 text-base">
+                  "${PLEDGE_OPTIONS[state.selectedPromiseIdx]}"
+                </p>
+              </div>
+
+              <div class="shrink-0">
+                ${
+                  state.stamped
+                    ? `
+                      <div onclick="resetStamp()" title="다시 찍으려면 클릭하세요" class="stamp-active cursor-pointer w-32 h-32 rounded-full border-4 border-rose-500 bg-rose-50 text-rose-600 flex flex-col items-center justify-center shadow-lg">
+                        <i class="fa-solid fa-hand text-4xl mb-1"></i>
+                        <span class="font-jua text-lg leading-none">약속 완료!</span>
+                        <span class="text-xs font-bold mt-1">참 잘했어요</span>
+                      </div>
+                    `
+                    : `
+                      <button onclick="stampPromise()" class="w-32 h-32 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-jua text-xl shadow-lg transition transform hover:scale-105 flex flex-col items-center justify-center gap-1">
+                        <i class="fa-solid fa-stamp text-3xl"></i>
+                        <span>도장 쾅!</span>
+                      </button>
+                    `
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. 전체 UI 업데이트
+    // =========================================================================
+    function render() {
+      const container = document.getElementById('app-content');
+      if (state.currentStep === 'home') container.innerHTML = renderHome();
+      else if (state.currentStep === 'promises') container.innerHTML = renderPromises();
+      else if (state.currentStep === 'traffic') container.innerHTML = renderTraffic();
+      else if (state.currentStep === 'shield') container.innerHTML = renderShield();
+      else if (state.currentStep === 'refusal') container.innerHTML = renderRefusal();
+      else if (state.currentStep === 'pledge') container.innerHTML = renderPledge();
+
+      // 상단 탭 활성화 표시
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const tab = btn.getAttribute('data-tab');
+        if (tab === state.currentStep) {
+          btn.classList.remove('bg-stone-100', 'text-stone-600');
+          btn.classList.add('bg-amber-400', 'text-stone-900', 'shadow-xs');
+        } else {
+          btn.classList.add('bg-stone-100', 'text-stone-600');
+          btn.classList.remove('bg-amber-400', 'text-stone-900', 'shadow-xs');
+        }
+      });
+
+      // 하단 진행 표시 및 이전/다음 버튼 상태
+      const idx = STEPS.indexOf(state.currentStep);
+      document.getElementById('step-indicator').textContent = STEP_NAMES[state.currentStep];
+      document.getElementById('prev-step-btn').disabled = idx === 0;
+      const nextBtn = document.getElementById('next-step-btn');
+      if (idx === STEPS.length - 1) {
+        nextBtn.innerHTML = '처음으로 <i class="fa-solid fa-rotate-right"></i>';
+      } else {
+        nextBtn.innerHTML = '다음 활동 <i class="fa-solid fa-arrow-right"></i>';
+      }
+    }
+
+    // 초기 렌더링 실행
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
